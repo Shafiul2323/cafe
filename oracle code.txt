@@ -1,0 +1,110 @@
+-- USERS table (needed for foreign key)
+CREATE TABLE users (
+    user_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR2(50) NOT NULL UNIQUE,
+    password VARCHAR2(100) NOT NULL,
+    full_name VARCHAR2(100),
+    email VARCHAR2(100),
+    phone VARCHAR2(20),
+    role VARCHAR2(20) CHECK (role IN ('admin', 'staff', 'customer'))
+);
+
+-- CUSTOMERS table (needed for foreign key)
+CREATE TABLE customers (
+    customer_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name VARCHAR2(100),
+    email VARCHAR2(100),
+    phone VARCHAR2(20)
+);
+
+-- MENU_ITEMS table
+CREATE TABLE menu_items (
+    item_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    item_name VARCHAR2(100) NOT NULL,
+    description CLOB,
+    category VARCHAR2(50) NOT NULL,
+    price NUMBER(10,2) NOT NULL,
+    is_available NUMBER(1) DEFAULT 1,
+    image_url VARCHAR2(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ORDERS table
+CREATE TABLE orders (
+    order_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_name VARCHAR2(100) NOT NULL,
+    customer_email VARCHAR2(100) NOT NULL,
+    table_number VARCHAR2(20),
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR2(20) DEFAULT 'pending' 
+        CONSTRAINT status_check CHECK (status IN ('pending', 'processing', 'completed', 'cancelled')),
+    total_amount NUMBER(10,2) NOT NULL
+);
+
+-- ORDER_DETAILS table
+CREATE TABLE order_details (
+    order_detail_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id NUMBER NOT NULL,
+    item_id NUMBER NOT NULL,
+    quantity NUMBER NOT NULL,
+    price NUMBER(10,2) NOT NULL,
+    special_notes CLOB,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (item_id) REFERENCES menu_items(item_id)
+);
+
+-- PAYMENTS table
+CREATE TABLE payments (
+    payment_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id NUMBER NOT NULL,
+    amount NUMBER(10,2) NOT NULL,
+    payment_method VARCHAR2(20) NOT NULL CHECK (payment_method IN ('cash', 'card', 'mobile_banking')),
+    payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    transaction_id VARCHAR2(100),
+    status VARCHAR2(20) DEFAULT 'pending' CHECK (status IN ('pending', 'completed', 'failed')),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+-- INVENTORY table
+CREATE TABLE inventory (
+    inventory_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    item_name VARCHAR2(100) NOT NULL,
+    quantity NUMBER(10,2) NOT NULL,
+    unit VARCHAR2(20) NOT NULL,
+    reorder_level NUMBER(10,2),
+    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CART table
+CREATE TABLE cart (
+    cart_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id NUMBER,
+    item_id NUMBER,
+    quantity NUMBER,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (item_id) REFERENCES menu_items(item_id)
+);
+
+-- Sample data for users
+INSERT INTO users (username, password, full_name, email, phone, role) 
+VALUES ('Jannat', 'jm1234', 'Jannat Mollah', 'jannatmollah7@gmail.com', '01732854793', 'admin');
+
+-- Sample data for menu_items
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Espresso', 'Strong and rich coffee shot', 'coffee', 100.00, 1, 'https://tinyurl.com/56zrhc8p');
+
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Veg Club Sandwich', 'Layered sandwich with fresh veggies', 'coffee', 160.00, 1, 'https://tinyurl.com/56zrhc8p');
+
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Cappuccino', 'Espresso with steamed milk and foam', 'Tea', 130.00, 1, 'https://tinyurl.com/56zrhc8p');
+
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Muffin', 'Freshly baked blueberry muffin', 'Dessert', 90.00, 1, 'https://tinyurl.com/56zrhc8p');
+
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Paneer Wrap', 'Spicy paneer with sauces wrapped in paratha', 'Tea', 140.00, 1, 'https://tinyurl.com/56zrhc8p');
+
+INSERT INTO menu_items (item_name, description, category, price, is_available, image_url) 
+VALUES ('Mocha Frappe', 'Iced coffee blended with chocolate', 'coffee', 150.00, 1, 'https://tinyurl.com/56zrhc8p');
